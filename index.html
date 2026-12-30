@@ -61,6 +61,16 @@ canvas.gem{position:static;width:100%;height:100%;display:block}
 #box.d6 #options{display:grid;grid-template-columns:1fr 1fr}
 #box.d6 h2{margin:8px auto}
 @media(max-height:500px){.d8 #board{max-width:320px;margin:auto}.d8 #heading,.d8 #story,.d8 #choose:not([hidden]){margin:2px}.d8 button,#choose button{padding:6px;margin:2px}.d8 #story{font-size:14px}#box.d8{padding:8px}}
+#box.d0,#box.d3{width:min(590px,96vw)}
+#box.d3 #art{position:relative}
+#box.d3 #options,#box.d0 #options{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;clear:both}
+#box.d3 #options button,#box.d0 #options button{margin:0;padding:10px;font-size:16px;width:100%;line-height:1.2}
+#box #options button:only-child{grid-column:1/-1}
+#box.d3 #options button:not(:only-child){border-left:4px solid var(--brew);text-align:left}
+#options button.sampled:after{content:' ✓';color:#bce4ac}
+#box.d4 #options button{padding:9px}
+@media(max-width:500px){#box.d0 #options,#box.d3 #options{grid-template-columns:1fr}#box.d0 #art{width:80px;height:80px}}
+@media(max-height:500px){#box.d0 #options button,#box.d3 #options button{padding:7px;font-size:14px}}
 </style>
 <main id="game" inert><section id="hall"><div id="hud">
 <button id="soundKey" aria-label="Громкость таверны" title="Громкость таверны" aria-expanded="false" aria-controls="soundPanel"></button>
@@ -458,15 +468,112 @@ for(let x of [1364,315,1210])for(let k=0;k<7;k++){let f=(k*.28+t*.24)%1;glow(x+1
 if(d<4)for(let k=0;k<110;k++){let a=k*2.4,s=40+k%17*8;glow(1020+s*d*Math.cos(a),65+d*(55+Math.sin(a)*s)+32*d*d,5,.9*(1-d/4),'255,202,79')}
 }
 
-let seen=new Set(),last={},note=0;try{seen=new Set(JSON.parse(localStorage.snowVisit||'[]'))}catch{}
+let seen=new Set();try{seen=new Set(JSON.parse(localStorage.snowVisit||'[]'))}catch{}
 function update(){document.getElementById('status').textContent=seen.size===9?'✦ Свой среди своих · 9/9':'✦ Загляни во все уголки · '+seen.size+'/9'}
+data[0].push(
+ ['Почему «Снежный грифон»?','Понимаешь, сначала заказали вывеску. А когда таурен спросил, откуда у Орды грифон, резчик уже уехал. Впрочем, ты на него посмотри. Красавец же!'],
+ ['А паладин-отрекшийся — это как?','Сначала воскрешаешь рейд. Потом смотришь на себя. Потом ещё раз внимательно читаешь описание заклинания.'],
+ ['Что там в логах?','Погоди. Вот тут у нас массовая гибель рейда. А вот тут я трижды нажимаю защитный сейв. Хм. Это уже после смерти. Закроем логи.'],
+ ['Я новенький. Куда садиться?','Да хоть сюда, между мной и камином. Только молот отодвинь. И скажи, как тебя звать, пока я не привык называть тебя по классу.'],
+ ['А что за звезда на плече?','Небольшое напоминание самому себе. Даже если идёшь к своей звезде долгим, окольным путём, постарайся по дороге остаться собой.'],
+ ['Чего ты хочешь в новом году?','Знаешь, было бы здорово как-нибудь зайти в Discord в день без рейда, а там все сидят. Просто потому, что соскучились.'])
+data[1].push(
+ ['Большая удача','Ты выиграешь ролл с двойкой. Второй претендент сделает скриншот.'],
+ ['Поворот судьбы','В марте ты решишь прокачать твинка на выходных. В апреле твинк примет решение насчёт твоего мейна.'],
+ ['Карьера','Тебя повысят. Сначала до помощника РЛ, потом до человека, который объясняет тактику опоздавшим.'],
+ ['Тот самый трай','Под конец вечера все устанут, кто-то предложит ещё разок. Через три минуты придётся срочно искать кнопку скриншота.'],
+ ['Примета для хила','Однажды танк сам нажмёт сейв, выйдет из лужи и поблагодарит тебя. Запомни этот день.'],
+ ['Золото','Аукцион принесёт тебе небольшое состояние. Начинать лучше с большого.'],
+ ['Возвращение','В списке друзей загорится давно знакомое имя. Разговор начнётся с «Ты ещё тут?!» и закончится далеко за полночь.'],
+ ['Великая находка','Ты отыщешь свободную ячейку в сумке. На два удара сердца мир станет прекрасным.'],
+ ['Тайна Даларана','Маг откроет портал именно туда, куда ты просил. Из уважения к такому событию ты забудешь в него войти.'],
+ ['Счастливый билет','Тебе достанется редкий маунт. Первым делом ты застрянешь в дверях банка.'],
+ ['Дар предвидения','Едва РЛ скажет «тут всё просто», ты успеешь поставить ремонтного бота.'],
+ ['Верный выбор','Ты уступишь вещь тому, кому она нужнее. Через полгода он ещё будет это помнить.'],
+ ['Знак свыше','В самую длинную ночь посмотри на верхушку ели. Кое-кто за соседним столом загадал то же желание.'],
+ ['Дело техники','Наконец-то найдётся причина низкого урона. Рыбацкая удочка вернётся в сумку с почестями.'],
+ ['Домашний очаг','В декабре ты первым напишешь «Кто ещё помнит нашу первую ёлку?». И тебе ответят сразу несколько человек.'])
+data[3].push(
+ ['Какао с зефирками','Тепло +80. Следующие десять минут даже чужой питомец, спуливший треш, кажется милым.'],
+ ['Мандариновый морс','Ловкость +35. Ты чистишь мандарин одной рукой и второй успеваешь дать кик.'],
+ ['Пандаренский чай','Терпение +120. Пока танк собирает пачку, ты успеваешь заварить вторую чашку.'],
+ ['Эликсир Отрекшихся','Пульс без изменений. На этикетке мелким почерком выведено «При появлении пульса обратиться к аптекарю».'],
+ ['Глинтвейн «Последний пул»','Продлевает вечер на 40 минут. Эффект суммируется.'],
+ ['Северное сияние','На дне бокала медленно плывут зелёные огни. Любопытно, за окном сейчас такие же?'])
+data[4].push(
+ ['Сдаётся место у камина','Тёплое, с видом на ёлку. Предыдущий жилец ушёл за добавкой.','Предыдущий жилец вернулся. Теперь сдаётся половина места.'],
+ ['Заявка на ремонт','Прошу расширить дверь таверны на один наплечник. Решение снять наплечник уже обсуждали. Таурен против.','Плотник просил уточнить, на один чей наплечник.'],
+ ['Меняю носок','Правый серый на левый серый. Варианты с двумя правыми больше не предлагать.','Обмен состоялся. Оба носка подошли троллю.'],
+ ['Просьба от хилов','Если вы меня видите, это ещё не значит, что я вижу вас. Особенно если вы смотрите на меня сквозь стену.','На полях нарисована колонна. За ней еле различима подпись охотника.'],
+ ['Внимание, розыск!','Пропал снеговик. Последний раз его видели у камина. Особые приметы — ведро, морковь, хорошее настроение.','Дело закрыто. Пол вытерли.'],
+ ['Вакансия','Требуется человек, который будет говорить «все на месте?», пока ГМ ищет последнего рейдера.','Последним рейдером оказался ГМ.'],
+ ['Записка на салфетке','Кто оставил вчера мне в сумке фласки и еду? Спасибо. У меня было ровно семь серебряных.','Вместо подписи маленькая приписка «Как разбогатеешь, собери следующему».'],
+ ['Заказ для кузнеца','Нужен щит, который выдержит удар босса, упрёки хила и падение со стула.','Первые два пункта выполнимы. Стулья у нас гоблинской работы.'],
+ ['Декабрь 2026','Стол у огня забронирован для гильдии «Эффект Доплера». Просьба оставить пару свободных мест.','Приписка на следующий год «Лучше принесите ещё один стол».'])
+const replies=['Хозяин щита нашёлся. Он всё это время танчил с удочкой.','Бармен вернулся с сыром и очень дорогим счётом за портал.','Свидетель был. Ушёл до окончания опроса.']
+const hues=['#ff864a','#fff2c0','#8eff88','#a3fff7','#ffcf98','#ffae3c','#bde577','#c8a0fd','#ff6666','#5de6df']
+function pickFortune(){
+ let left=data[1].map((_,i)=>i).filter(i=>!p.v['1-'+i])
+ if(!left.length){
+  if(!p.deck?.length)p.deck=data[1].map((_,i)=>i)
+  left=p.deck
+ }
+ let choices=left.filter(n=>n!==p.prev)
+ if(!choices.length)choices=left
+ let n=choices[Math.floor(Math.random()*choices.length)]
+ if(left===p.deck)p.deck.splice(p.deck.indexOf(n),1)
+ p.prev=n;return n
+}
+function noteAt(dir=1){
+ const len=data[4].length
+ if(dir===1&&p.page===undefined){let first=data[4].findIndex((_,n)=>!p.v['4-'+n]);return first<0?0:first}
+ return ((p.page??0)+dir+len)%len
+}
+function extras(i,j,row){
+ if(![0,1,3,4].includes(i))return
+ const done=data[i].filter((_,n)=>p.v[i+'-'+n]).length
+ tag.textContent=places[i][0]+' · '+(i===4?'Лист '+(j+1):done)+'/'+data[i].length
+ if(i===4){
+  const aside=row[2]||replies[j]
+  heading.style.color=''
+  const flip=el(options,'button','Перевернуть',()=>{
+   const front=flip.textContent==='Перевернуть'
+   story.textContent=front?aside:row[1];flip.textContent=front?'На лицевую сторону':'Перевернуть'
+   if(!reduced.matches)story.animate([{opacity:.15,transform:'rotateY(70deg)'},{opacity:1,transform:'rotateY(0deg)'}],{duration:280})
+  })
+  options.prepend(flip)
+  options.prepend(el(options,'button','Назад',()=>show(4,noteAt(-1))))
+  el(share,'button','Поделиться',()=>displayCard(4,[row[0],story.textContent],places[4][0]))
+ }
+ if(i===0&&j!==undefined)el(share,'button','Поделиться',()=>displayCard(0,[row[0],story.textContent],'Доллмастер · За столом ГМа'))
+ if((i===0||i===3)&&j===undefined){
+  for(let n=0;n<options.children.length;n++){
+   const b=options.children[n]
+   if(p.v[i+'-'+n]){b.classList.add('sampled');b.setAttribute('aria-label',b.textContent+' · просмотрено')}
+   if(i===3)b.style.setProperty('--brew',hues[n])
+  }
+ }
+ if(i===3&&j!==undefined){
+  heading.style.color=hues[j]
+  let extra=''
+  if(j===9&&mode===3)extra=' Бармен подмигивает. «Первый раз вижу, чтобы кто-то так точно подобрал напиток к погоде!»'
+  if(j===4&&hearth)extra=' В пенке у камина проступает маленькая четырёхлучевая звезда.'
+  if(j===7&&p.job===1)extra=' Доллмастер молча поднимает свою кружку в ответ.'
+  if(extra){story.textContent+=extra;share.replaceChildren();el(share,'button','Поделиться',()=>displayCard(3,[row[0],story.textContent,hues[j]],'Особый тост'))}
+  if(!reduced.matches)for(let k=0;k<13;k++){
+   let bubble=el(art,'i','');bubble.style.cssText='position:absolute;pointer-events:none;bottom:15%;border-radius:100%;width:7px;height:7px;border:1px solid white;left:'+(12+6*k)+'%;background:'+hues[j]+';box-shadow:0 0 9px '+hues[j]
+   bubble.animate([{opacity:0},{opacity:1,offset:.25},{opacity:0,transform:'translate('+Math.sin(k*21)*18+'px,-110px) scale(.25)'}],{delay:k*42,duration:900+k*32}).finished.then(()=>bubble.remove())
+  }
+ }
+}
+
 function show(i,j){if(opening)return;art.replaceChildren();tag.style.color="";seen.add(i);try{localStorage.snowVisit=JSON.stringify([...seen])}catch{}update()
 if(i===8)return setDice();if(i===6)return forecast();box.className='d'+i;const items=data[i]||[],select=i===0||i===3;tag.textContent=places[i][0];options.replaceChildren()
 function action(label,k){let b=document.createElement('button');b.textContent=label;b.onclick=()=>show(i,k);options.append(b)}
-if(i<5&&j===undefined&&!select){if(i===4)j=note++%items.length;else{j=i===2?drawItem():Math.floor(Math.random()*items.length);if(i!==2&&j===last[i])j=(j+1)%items.length;last[i]=j}}
-let row=i>=5?special(i,j):items[j]||(i===0?['Заходи, садись!','Сегодня рейда не будет. Наверное…']:['Что налить?','Первая кружка за счёт гильдии.']);heading.textContent=row[0];heading.style.color=row[2]||'';story.textContent=row[1]
+if(i<5&&j===undefined&&!select){j=i===4?noteAt():i===2?drawItem():pickFortune()}
+if(i===4)p.page=j;let row=i>=5?special(i,j):items[j]||(i===0?['Заходи, садись!','Сегодня рейда не будет. Наверное…']:['Что налить?','Первая кружка за счёт гильдии.']);heading.textContent=row[0];heading.style.color=i===4?'':row[2]||'';story.textContent=row[1]
 if(i>=5){action([hearth?'Вернуть разговоры':'Поближе к огню','','Зажечь звезду',''][i-5],1);if(j===1&&i<8){box.close();record(i,j);return}}else if(select&&j===undefined)items.forEach((v,k)=>action(v[0],k));else action(['Ещё вопрос','Ещё предсказание','Открыть ещё','К напиткам','Следующая записка'][i])
-if(!box.open)box.showModal();artAt(i);record(i,j);result(i,row);box.style.setProperty('--rarity',row[2]||'#fbc76e');if(i===2)reveal(j)}
+if(!box.open)box.showModal();artAt(i);record(i,j);result(i,row);extras(i,j,row);box.scrollTop=0;box.style.setProperty('--rarity',i===4?'#fbc76e':row[2]||'#fbc76e');if(i===2)reveal(j)}
 places.forEach(([name,x,y,w,h],i)=>{let b=document.createElement('button');b.className='spot';b.style.cssText='left:'+x+'%;top:'+y+'%;width:'+w+'%;height:'+h+'%';b.innerHTML='<span>'+name+'</span>';b.setAttribute('aria-label',name);let n=document.createElement('button');n.textContent=name;b.onclick=n.onclick=()=>show(i);hall.append(b);menu.append(n)});update()
 const c=fx.getContext('2d');c.globalCompositeOperation='lighter'
 function glow(x,y,r,a,col='255,133,30'){let g=c.createRadialGradient(x,y,0,x,y,r);g.addColorStop(0,'rgba('+col+','+a+')');g.addColorStop(1,'rgba('+col+',0)');c.fillStyle=g;c.fillRect(x-r,y-r,2*r,2*r)}
