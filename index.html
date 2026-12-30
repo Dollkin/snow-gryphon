@@ -7,7 +7,17 @@ button{color:#ffe7ab;border:1px solid #ca9754;background:linear-gradient(#542b24
 dialog{background:radial-gradient(ellipse at top,#482a27,#1a111a);border:3px double #dda65a;border-radius:12px;width:min(440px,94vw);color:inherit;padding:26px 18px 16px;box-shadow:0 16px 70px #080305}dialog::backdrop{background:#0d06126b}h2{margin:16px 0;color:#ffdc95}p{line-height:1.45;margin:14px auto 22px}dialog button{margin:4px;font-size:16px}#status{position:absolute;bottom:2%;left:50%;transform:translateX(-50%);background:#130b13de;border:1px solid #997144;padding:7px 15px;border-radius:30px;font-size:15px;white-space:nowrap}nav{display:none}
 @media(max-aspect-ratio: 5/4){nav{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;padding:18px 8px}nav button{font-size:16px;padding:10px}#status{position:static;transform:none;margin:15px 0 0}main{background:linear-gradient(#0e0b14,#321918,#100b10)}.spot span{font-size:11px}#intro{background-position:63% center}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important}}
-#hud{position:absolute;left:1%;top:2%;display:flex;gap:5px;align-items:center;background:#190f12d9;padding:5px;border:1px solid #c38d54;border-radius:7px}#hud button{font:14px Georgia;padding:6px 9px}#vol{width:75px;accent-color:#ffc46a}
+#hud{position:absolute;top:clamp(5px,1.3vw,20px);left:clamp(5px,1.3vw,20px);z-index:5;display:flex;align-items:center;gap:6px;max-width:96%}
+#hud button{padding:0;width:42px;height:42px;border-radius:50%;display:grid;place-items:center;flex:none;background:radial-gradient(circle at 45% 28%,#633821,#261412 71%);border:2px solid #e6b461;box-shadow:inset 0 0 0 2px #311b12,inset 0 0 0 3px #a87636,0 2px 6px #100707bd}
+#hud svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+#hud button[aria-expanded=true]{color:white;box-shadow:0 0 10px #ffc14a}
+#soundPanel:not([hidden]){display:flex;align-items:center;gap:8px;padding:4px 10px 4px 4px;border:1px solid #bf8846;border-radius:24px;background:#1a0d0af5;min-width:0}
+#soundPanel #mute{width:34px;height:34px}
+#vol{min-width:40px;width:clamp(65px,10vw,130px);accent-color:#ffc46a;height:30px;margin:0;cursor:pointer}
+#percent{font:14px Georgia;width:39px}
+#hide[aria-pressed=true]{color:#ccab8c}
+#intro{z-index:10}
+@media(max-width:600px){#hud{gap:3px}#hud button{width:36px;height:36px}}
 #status{pointer-events:none}.dim .spot:after,.dim #status{display:none}
 dialog{max-height:92dvh;width:min(480px,95vw);padding:24px;overflow:auto}dialog[open]{animation:rise .23s ease-out}#art{width:110px;height:110px;background-repeat:no-repeat;border:3px ridge #d3a258;margin:14px auto;border-radius:50%;box-shadow:0 4px 18px #090311aa}#options{display:flex;flex-wrap:wrap;justify-content:center}#options button{flex:auto}
 .d0{background:linear-gradient(115deg,#25130d,#35221b);text-align:left}.d0 #art{float:left;margin:16px 18px 12px 0}.d0 #options{clear:both;display:block}.d0 #options button{display:block;width:100%;text-align:left;background:#190d0c;color:#ffd888}.d0 #options button:before{content:'❯  '}
@@ -17,10 +27,13 @@ dialog{max-height:92dvh;width:min(480px,95vw);padding:24px;overflow:auto}dialog[
 .d4{background:radial-gradient(#ffe8b5,#dcb67c 72%,#926036);color:#3e1a0a;transform:rotate(-1deg);border:6px ridge #6b391c}.d4 small,.d4 h2{color:#7a2913}.d4 #art{width:54px;height:54px;background:#9e2119!important;border:4px double #dd674a}.d4 #art:after{content:'✦';color:#ffb574;font-size:36px}
 .d5{background:radial-gradient(#712a0d,#211015 80%)}.d6{background:linear-gradient(#152749,#0a1226)}.d7{background:radial-gradient(#47335b,#1d1025)}#share{display:flex;justify-content:center;flex-wrap:wrap}#share button{background:#292444;border-color:#9388d7}#msg{font:14px system-ui;margin:6px}#floating{position:absolute;inset:0;pointer-events:none;background:radial-gradient(ellipse,#ffdf6744,transparent 68%);animation:rise .7s reverse forwards}
 @keyframes rise{from{opacity:0;transform:translateY(12px) scale(.93)}}
-@media(max-aspect-ratio:5/4){#hud{position:static;margin:8px}main{justify-content:center}#status{margin-top:5px}nav{padding:9px 5px}dialog{padding:14px}}
-@media(max-height:500px){dialog{padding:10px;width:min(600px,95vw)}#art,.d4 #art{display:none}h2,p{margin:8px}#hud{transform:scale(.85);transform-origin:top left}#status{font-size:12px}}
+@media(max-aspect-ratio:5/4){main{justify-content:center}#status{margin-top:5px}nav{padding:9px 5px}dialog{padding:14px}}
+@media(max-height:500px){dialog{padding:10px;width:min(600px,95vw)}#art,.d4 #art{display:none}h2,p{margin:8px}#status{font-size:12px}}
 </style>
-<main id="game" inert><div id="hud"><button id="mute"></button><input id="vol" type="range" min="0" max="100" value="48" aria-label="Громкость"><button id="hide">Скрыть метки</button></div><section id="hall"><canvas id="fx" width="1672" height="941"></canvas></section><div id="status"></div><nav id="menu"></nav></main>
+<main id="game" inert><section id="hall"><div id="hud">
+<button id="soundKey" aria-label="Громкость таверны" title="Громкость таверны" aria-expanded="false" aria-controls="soundPanel"></button>
+<div id="soundPanel" hidden><button id="mute"></button><input id="vol" type="range" min="0" max="100" value="48" aria-label="Громкость"><output id="percent" for="vol"></output></div>
+<button id="hide" aria-label="Скрыть метки" title="Скрыть метки" aria-pressed="false">✦</button></div><canvas id="fx" width="1672" height="941"></canvas></section><div id="status"></div><nav id="menu"></nav></main>
 <div id="intro"><small>Эффект Доплера · Новый год 2027</small><h1>Снежный грифон</h1><button onclick="this.parentNode.remove();game.inert=false;start()">Войти в таверну</button></div>
 <dialog id="box"><small id="tag"></small><div id="art"></div><h2 id="heading"></h2><p id="story"></p><div id="options"></div><div id="share"></div><div id="msg"></div><button onclick="box.close()">Вернуться в зал</button></dialog>
 <script>
@@ -39,9 +52,26 @@ data[2].push(['Бубен боевой готовности','При ударе 
 data[3].push(['Настой снежной мяты','Голос становится на 30% убедительнее. Теперь даже «мы его почти убили» на 82% звучит правдоподобно.'])
 const room=new Audio('42.mp3'),fire=new Audio('28.mp3'),loot=new Audio('2.6.mp3')
 let quiet=false,hearth=false,entered=false
-function level(){let v=quiet?0:vol.value/100;room.volume=v*(hearth?.09:.47);fire.volume=v*(hearth?.95:.48);loot.volume=v*.7;mute.textContent=quiet?'Включить звук':'Звук вкл.'}
-function start(){entered=true;level();for(let a of [room,fire]){a.loop=true;a.play().catch(()=>{mute.textContent='Включить звук';quiet=true})}draw()}
-mute.onclick=()=>{quiet=!quiet;level();if(!quiet)for(let a of [room,fire])a.play().catch(()=>{})};vol.oninput=()=>{quiet=false;level()};hide.onclick=()=>{hide.textContent=game.classList.toggle('dim')?'Подсказки':'Скрыть метки'}
+const audioKey=document.getElementById('soundKey'),panel=document.getElementById('soundPanel'),hudBox=document.getElementById('hud')
+const speaker=off=>'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9h4l5-4v14l-5-4H3z" fill="currentColor"/><path d="'+(off?'M16 9l6 6m0-6-6 6':'M16 8q4 4 0 8M19 5q7 7 0 14')+'"/></svg>'
+try{vol.value=localStorage.getItem('gryphonVolume')??48;quiet=localStorage.getItem('gryphonMute')==='1'}catch{}
+function level(){
+ let v=quiet?0:vol.value/100
+ room.volume=v*(hearth?.09:.47);fire.volume=v*(hearth?.95:.48);loot.volume=v*.7
+ audioKey.innerHTML=mute.innerHTML=speaker(!v)
+ mute.title=v?'Выключить звук':'Включить звук';mute.setAttribute('aria-label',mute.title)
+ document.getElementById('percent').textContent=Math.round(v*100)+'%'
+ try{localStorage.setItem('gryphonVolume',vol.value);localStorage.setItem('gryphonMute',quiet?'1':'0')}catch{}
+}
+function playRoom(){for(let a of [room,fire]){a.loop=true;a.play().catch(()=>{quiet=true;level()})}}
+function start(){entered=true;level();playRoom();draw()}
+function togglePanel(open){panel.hidden=!open;audioKey.setAttribute('aria-expanded',String(open))}
+audioKey.onclick=()=>togglePanel(panel.hidden)
+document.addEventListener('pointerdown',e=>{if(!hudBox.contains(e.target))togglePanel(false)})
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!panel.hidden){togglePanel(false);audioKey.focus()}})
+mute.onclick=()=>{quiet=!quiet&&+vol.value>0;if(!quiet&&!+vol.value)vol.value=48;level();if(!quiet)playRoom()}
+vol.oninput=()=>{quiet=false;level();if(room.paused||fire.paused)playRoom()}
+hide.onclick=()=>{let dim=game.classList.toggle('dim');hide.title=dim?'Показать метки':'Скрыть метки';hide.setAttribute('aria-label',hide.title);hide.setAttribute('aria-pressed',String(dim));hide.textContent=dim?'✧':'✦';togglePanel(false)}
 let pic=new Image();pic.src='room.png'
 const crops=[[181,515,234],[517,655,141],[1030,620,207],[1440,581,290],[1510,300,225],[504,361,148],[855,150,115],[1020,68,124],[612,430,185]]
 function artAt(i){let [x,y,w]=crops[i],s=art.clientWidth/w;art.style.background='url(room.png) '+(art.clientWidth/2-x*s)+'px '+(art.clientHeight/2-y*s)+'px / '+1672*s+'px auto no-repeat'}
