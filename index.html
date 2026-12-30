@@ -1,0 +1,86 @@
+<!doctype html><html lang="ru"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Снежный грифон · Эффект Доплера</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#100b10;color:#fff0cd;font:18px Georgia,serif;text-align:center}main{min-height:100dvh;display:flex;flex-direction:column;justify-content:center;align-items:center}#hall{position:relative;width:min(100%,177.68dvh);aspect-ratio:1672/941;background:url(room.png) center/cover;overflow:hidden}canvas{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+button{color:#ffe7ab;border:1px solid #ca9754;background:linear-gradient(#542b24,#26151a);padding:11px 18px;font:inherit;cursor:pointer;border-radius:6px;box-shadow:0 3px 10px #13050599,inset 0 0 0 2px #251615}button:hover,button:focus-visible{color:white;filter:brightness(1.3);outline:1px solid gold}
+.spot{position:absolute;background:transparent;border:none;box-shadow:none;padding:0;transform:translate(-50%,-50%);min-height:42px;min-width:42px}.spot:after{content:'✦';position:absolute;top:3%;left:50%;transform:translateX(-50%);color:#fff7c0;text-shadow:0 0 6px #ffba26,0 1px 5px #000;font-size:clamp(16px,2vw,32px);animation:pulse 2s infinite}.spot:hover{background:#ffde7a19;box-shadow:0 0 24px #ffc54340;border-radius:40%}.spot span{display:none;position:absolute;top:0;left:50%;transform:translateX(-50%);white-space:nowrap;background:#190f18ee;padding:6px 12px;border:1px solid #cb9550;border-radius:4px;z-index:2}.spot:hover span,.spot:focus-visible span{display:block}
+@keyframes pulse{50%{opacity:.42}}#intro{position:fixed;inset:0;background:linear-gradient(#10080d11 20%,#130812dc 77%,#0d070c),url(card.png) center/cover;display:flex;align-items:center;justify-content:flex-end;flex-direction:column;padding:4vh 15px 8vh;text-shadow:0 3px 8px #000}h1{font-size:clamp(36px,7vw,100px);margin:10px 0 22px;line-height:1;color:#ffe4a1}small{font: bold 12px system-ui;letter-spacing:3px;color:#ffd88d;text-transform:uppercase}#intro button{font-size:21px;padding:12px 35px;background:linear-gradient(#963a27,#531723)}
+dialog{background:radial-gradient(ellipse at top,#482a27,#1a111a);border:3px double #dda65a;border-radius:12px;width:min(440px,94vw);color:inherit;padding:26px 18px 16px;box-shadow:0 16px 70px #080305}dialog::backdrop{background:#0d06126b}h2{margin:16px 0;color:#ffdc95}p{line-height:1.45;margin:14px auto 22px}dialog button{margin:4px;font-size:16px}#status{position:absolute;bottom:2%;left:50%;transform:translateX(-50%);background:#130b13de;border:1px solid #997144;padding:7px 15px;border-radius:30px;font-size:15px;white-space:nowrap}nav{display:none}
+@media(max-aspect-ratio: 5/4){nav{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;padding:18px 8px}nav button{font-size:16px;padding:10px}#status{position:static;transform:none;margin:15px 0 0}main{background:linear-gradient(#0e0b14,#321918,#100b10)}.spot span{font-size:11px}#intro{background-position:63% center}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important}}
+#hud{position:absolute;left:1%;top:2%;display:flex;gap:5px;align-items:center;background:#190f12d9;padding:5px;border:1px solid #c38d54;border-radius:7px}#hud button{font:14px Georgia;padding:6px 9px}#vol{width:75px;accent-color:#ffc46a}
+#status{pointer-events:none}.dim .spot:after,.dim #status{display:none}
+dialog{max-height:92dvh;width:min(480px,95vw);padding:24px;overflow:auto}dialog[open]{animation:rise .23s ease-out}#art{width:110px;height:110px;background-repeat:no-repeat;border:3px ridge #d3a258;margin:14px auto;border-radius:50%;box-shadow:0 4px 18px #090311aa}#options{display:flex;flex-wrap:wrap;justify-content:center}#options button{flex:auto}
+.d0{background:linear-gradient(115deg,#25130d,#35221b);text-align:left}.d0 #art{float:left;margin:16px 18px 12px 0}.d0 #options{clear:both;display:block}.d0 #options button{display:block;width:100%;text-align:left;background:#190d0c;color:#ffd888}.d0 #options button:before{content:'❯  '}
+.d1{background:radial-gradient(ellipse at 50% 30%,#562d76,#150e2a 64%);border-color:#d6b3ff;border-radius:65px 65px 15px 15px}.d1 #art{border-color:#d8b7ff;box-shadow:0 0 32px #c34aff}
+.d2{background:linear-gradient(#2c1820,#100c16 42%,#170d13)}.d2 #art{border-radius:9px;width:164px;box-shadow:0 0 20px var(--rarity)}.d2 h2{background:#050611a8;border:1px solid currentColor;padding:12px;border-radius:6px;font-size:23px}
+.d3{background:repeating-linear-gradient(90deg,#32180d,#4b2514 34px,#1e0f0b 36px)}.d3 #options button{width:100%;background:#492311e6}.d3 #art{border-radius:50% 50% 8px 8px;width:175px}
+.d4{background:radial-gradient(#ffe8b5,#dcb67c 72%,#926036);color:#3e1a0a;transform:rotate(-1deg);border:6px ridge #6b391c}.d4 small,.d4 h2{color:#7a2913}.d4 #art{width:54px;height:54px;background:#9e2119!important;border:4px double #dd674a}.d4 #art:after{content:'✦';color:#ffb574;font-size:36px}
+.d5{background:radial-gradient(#712a0d,#211015 80%)}.d6{background:linear-gradient(#152749,#0a1226)}.d7{background:radial-gradient(#47335b,#1d1025)}#share{display:flex;justify-content:center;flex-wrap:wrap}#share button{background:#292444;border-color:#9388d7}#msg{font:14px system-ui;margin:6px}#floating{position:absolute;inset:0;pointer-events:none;background:radial-gradient(ellipse,#ffdf6744,transparent 68%);animation:rise .7s reverse forwards}
+@keyframes rise{from{opacity:0;transform:translateY(12px) scale(.93)}}
+@media(max-aspect-ratio:5/4){#hud{position:static;margin:8px}main{justify-content:center}#status{margin-top:5px}nav{padding:9px 5px}dialog{padding:14px}}
+@media(max-height:500px){dialog{padding:10px;width:min(600px,95vw)}#art,.d4 #art{display:none}h2,p{margin:8px}#hud{transform:scale(.85);transform-origin:top left}#status{font-size:12px}}
+</style>
+<main id="game" inert><div id="hud"><button id="mute"></button><input id="vol" type="range" min="0" max="100" value="48" aria-label="Громкость"><button id="hide">Скрыть метки</button></div><section id="hall"><canvas id="fx" width="1672" height="941"></canvas></section><div id="status"></div><nav id="menu"></nav></main>
+<div id="intro"><small>Эффект Доплера · Новый год 2027</small><h1>Снежный грифон</h1><button onclick="this.parentNode.remove();game.inert=false;start()">Войти в таверну</button></div>
+<dialog id="box"><small id="tag"></small><div id="art"></div><h2 id="heading"></h2><p id="story"></p><div id="options"></div><div id="share"></div><div id="msg"></div><button onclick="box.close()">Вернуться в зал</button></dialog>
+<script>
+const places=[['Доллмастер',11,67,20,50],['Шар судьбы',31,70,11,24],['Сундук',62,65,13,16],['Барная стойка',87,62,20,18],['Объявления',91,31,16,34]]
+const data=[
+[['Когда рейд?','Сегодня я обещал дать всем отдохнуть. Кстати, ты в какой спеке?'],['Можно легендарку?','Можно. Сундук под ёлкой. Если там опять носок, второй падает с героика.'],['За что пьём?','Нам, кажется, ещё и месяца нет, а мы уже вовсю рейдим. Хочу, чтобы через год я зашёл сюда и снова увидел вас за этим столом. За наш первый совместный Новый год!']],
+[['Январь','Ты первым заметишь опасную механику. Осталось вспомнить, на какую кнопку поставил микрофон.'],['Судьба рейдера','В следующем году тебе выпадет заветная вещь. В тот вечер ты впервые придёшь на твинке.'],['Хорошая примета','Однажды ты зайдёшь на пять минут проверить почту и просидишь до двух ночи. Будет о чём поговорить со своими.']],
+[['Серый носок','Один из двух. Второй привязан к другой учётной записи.','#ccc'],['Камень возвращения в рейд','Стоит выйти из игры, как в Discord пишут «Добрали, заходи».','#72e98a'],['Мантия невиновности','При гибели в луже автоматически отправляет в чат «Я вышел».','#80beff'],['Песочные часы РЛ','Последний пул длится ещё сорок минут.','#dd9aff'],['Молот Доллмастера','Раз в неделю собирает полный состав без единого «я опоздаю».','#ffa64a']],
+[['Орочий грог','Смелость +50. После второго глотка ты уже объясняешь танку, как надо пулить.'],['Молоко Громового Утёса','Спокойствие +100. Даже третий вайп на треше кажется частью тактики.'],['Гоблинский энергетик','Скорость +300%. Теперь ты прибегаешь к боссу раньше танка. Даже если ты танк.']],
+[['Бюро находок','У камина найден щит. Хозяину просьба назвать вторую специализацию и объяснить, чем он сейчас танчит.'],['Объявление хозяина','Кто снова поставил портал в Даларан вместо двери в погреб? Верните бармена.'],['Требуется свидетель','Разыскивается человек, который слышал, как РЛ сказал «последний пул», и действительно ушёл после него.']]
+]
+places.push(['Камин',30,37,11,14],['За окном',51,16,8,14],['Звезда',61,7,7,13],['Игра в кости',37,48,9,12])
+data[0].push(['Как мы собрались?','В декабре ещё прикидывал, хватит ли нас на десятку. Теперь сижу и думаю, как бы всех уместить. Вот бы и через год были такие заботы!'])
+data[1].push(['Судьба танка','Ты найдёшь идеальный маршрут. Первым по нему отправится охотник.'],['Встреча в таверне','Кто-то из тех, с кем ты сейчас только здороваешься в чате, к концу года станет хорошим другом.'])
+data[2].push(['Бубен боевой готовности','При ударе по бубну последний игрок наконец нажимает «Готов».','#72e98a'],['Печать отмены ремонта','Снижает стоимость ремонта на 100% при условии, что выживет весь рейд.','#80beff'],['Фляга вечного запаса','Всегда полная. Всегда в банке.','#dd9aff'])
+data[3].push(['Настой снежной мяты','Голос становится на 30% убедительнее. Теперь даже «мы его почти убили» на 82% звучит правдоподобно.'])
+const room=new Audio('42.mp3'),fire=new Audio('28.mp3'),loot=new Audio('2.6.mp3')
+let quiet=false,hearth=false,entered=false
+function level(){let v=quiet?0:vol.value/100;room.volume=v*(hearth?.09:.47);fire.volume=v*(hearth?.95:.48);loot.volume=v*.7;mute.textContent=quiet?'Включить звук':'Звук вкл.'}
+function start(){entered=true;level();for(let a of [room,fire]){a.loop=true;a.play().catch(()=>{mute.textContent='Включить звук';quiet=true})}draw()}
+mute.onclick=()=>{quiet=!quiet;level();if(!quiet)for(let a of [room,fire])a.play().catch(()=>{})};vol.oninput=()=>{quiet=false;level()};hide.onclick=()=>{hide.textContent=game.classList.toggle('dim')?'Подсказки':'Скрыть метки'}
+let pic=new Image();pic.src='room.png'
+const crops=[[181,515,234],[517,655,141],[1030,620,207],[1440,581,290],[1510,300,225],[504,361,148],[855,150,115],[1020,68,124],[612,430,185]]
+function artAt(i){let [x,y,w]=crops[i],s=art.clientWidth/w;art.style.background='url(room.png) '+(art.clientWidth/2-x*s)+'px '+(art.clientHeight/2-y*s)+'px / '+1672*s+'px auto no-repeat'}
+function card(i,row){let el=document.createElement('canvas');el.width=1000;el.height=520;let g=el.getContext('2d');g.drawImage(pic,0,0,1000,562);g.fillStyle='#100914dd';g.fillRect(0,0,1000,520);let col=row[2]||'#ffcf7e';g.strokeStyle=col;g.lineWidth=3;g.strokeRect(16,16,968,488)
+let [x,y,w]=crops[i];g.drawImage(pic,x-w/2,y-w/2,w,w,55,126,262,262);g.strokeRect(55,126,262,262);g.textAlign='center'
+function line(a,b,y,size,color){g.fillStyle=color;g.font='bold '+size+'px Georgia';g.fillText(a,b,y,b===500?880:590)}
+line('✦   СНЕЖНЫЙ ГРИФОН   •   2027   ✦',500,76,27,'#f8ce85');line(row[0],645,185,39,col);let lines=[''];g.font='29px Georgia';for(let word of row[1].split(' ')){if(g.measureText(lines.at(-1)+word).width>565)lines.push('');lines[lines.length-1]+=word+' '}g.fillStyle='#fff1db';lines.forEach((l,n)=>g.fillText(l.trim(),645,247+n*38,585));line('Эффект Доплера   ·   '+places[i][0],500,465,25,'#f6c885');return el}
+function result(i,row){share.replaceChildren();msg.textContent='';if(![1,2,3,8].includes(i))return
+for(let copy of [true,false]){let b=document.createElement('button');b.textContent=copy?'Копировать для Discord':'Скачать PNG';share.append(b);b.onclick=async()=>{try{let el=card(i,row);if(copy){await navigator.clipboard.write([new ClipboardItem({'image/png':new Promise(r=>el.toBlob(r))})]);msg.textContent='Карточка скопирована. Вставь её в чат через Ctrl + V.'}else{let a=document.createElement('a');a.download='SnowGryphon.png';a.href=el.toDataURL();a.click()}}catch{msg.textContent='Браузер ограничил копирование. Скачай PNG и прикрепи к сообщению.'}}}}
+function special(i,j){if(i===5){if(j===1){hearth=!hearth;level()}return ['У старого камина',hearth?'Разговоры стихли. Остался только треск поленьев.':'Подвинь кресло ближе к огню. Можно приглушить голоса в зале.']}
+if(i===6){if(j===1)blizzard=!blizzard;return ['Ночь над таверной',blizzard?'Метель замела все тропы. Придётся остаться ещё на кружечку.':'Снаружи тихо падает снег. В окне отражается огонь.']}
+if(i===7){if(j===1)burst=performance.now();return ['Загадай желание','Пусть через год за этим столом мы снова соберёмся все вместе. И пусть придётся принести ещё несколько стульев.']}
+let a=1+Math.floor(Math.random()*100),b=1+Math.floor(Math.random()*100);return [a>b?'Кружка за счёт орка':a===b?'Ничья!':'Орк забирает куш','Твой бросок — '+a+'. У орка — '+b+'. '+(a>b?'Таурен требует проверить кости.':'Хорошо, что играем на мандарины.')]}
+let blizzard=false,burst=-9000
+function effects(t){
+let d=(performance.now()-burst)/1000
+for(let k=0;k<8;k++){let x=480+k*8,h=23+12*Math.sin(6*t+k)+8*Math.cos(9*t+k*2);c.fillStyle='rgba(255,97,5,.31)';c.beginPath();c.moveTo(x-7,389);c.quadraticCurveTo(x-10,370,x+9*Math.sin(5*t+k),386-h);c.quadraticCurveTo(x+10,370,x+7,389);c.fill()}
+for(let k=0;k<26;k++){let a=t*.65+k*2.4,r=19+32*Math.sin(k*27+t*.45);glow(516+Math.cos(a)*r,652+Math.sin(a)*r,3+Math.cos(t*3+k),.8,'211,181,255')}
+for(let x of [1364,315,1210])for(let k=0;k<7;k++){let f=(k*.28+t*.24)%1;glow(x+12*Math.sin(k*7+f*6), (x===1364?538:x===315?483:551)-65*f,7+f*8,.09*(1-f),'255,236,215')}
+if(d<4)for(let k=0;k<110;k++){let a=k*2.4,s=40+k%17*8;glow(1020+s*d*Math.cos(a),65+d*(55+Math.sin(a)*s)+32*d*d,5,.9*(1-d/4),'255,202,79')}
+}
+
+let seen=new Set(),last={},note=0;try{seen=new Set(JSON.parse(localStorage.snowVisit||'[]'))}catch{}
+function update(){document.getElementById('status').textContent=seen.size===9?'✦ Свой среди своих · 9/9':'✦ Загляни во все уголки · '+seen.size+'/9'}
+function show(i,j){seen.add(i);try{localStorage.snowVisit=JSON.stringify([...seen])}catch{}update()
+box.className='d'+i;const items=data[i]||[],select=i===0||i===3;tag.textContent=places[i][0];options.replaceChildren()
+function action(label,k){let b=document.createElement('button');b.textContent=label;b.onclick=()=>show(i,k);options.append(b)}
+if(i<5&&j===undefined&&!select){if(i===4)j=note++%items.length;else{j=i===2?[0,0,1,1,2,2,3,3,4][Math.floor(Math.random()*9)]:Math.floor(Math.random()*items.length);if(j===last[i])j=(j+1)%items.length;last[i]=j}}
+let row=i>=5?special(i,j):items[j]||(i===0?['Заходи, садись!','Сегодня рейда не будет. Наверное…']:['Что налить?','Первая кружка за счёт гильдии.']);heading.textContent=row[0];heading.style.color=row[2]||'';story.textContent=row[1]
+if(i>=5){action([hearth?'Вернуть разговоры':'Поближе к огню',blizzard?'Унять метель':'Позвать метель','Зажечь звезду','Бросить ещё раз'][i-5],1);if(j===1&&i<8){box.close();return}}else if(select&&j===undefined)items.forEach((v,k)=>action(v[0],k));else action(['Ещё вопрос','Ещё предсказание','Открыть ещё','К напиткам','Следующая записка'][i])
+if(!box.open)box.showModal();artAt(i);result(i,row);box.style.setProperty('--rarity',row[2]||'#fbc76e');if(i===2){loot.currentTime=0;loot.play().catch(()=>{});if(!matchMedia('(prefers-reduced-motion: reduce)').matches)art.animate([{transform:'scale(.64) rotate(-8deg)',filter:'brightness(3)'},{transform:'scale(1)'}],{duration:420})}}
+places.forEach(([name,x,y,w,h],i)=>{let b=document.createElement('button');b.className='spot';b.style.cssText='left:'+x+'%;top:'+y+'%;width:'+w+'%;height:'+h+'%';b.innerHTML='<span>'+name+'</span>';b.setAttribute('aria-label',name);let n=document.createElement('button');n.textContent=name;b.onclick=n.onclick=()=>show(i);hall.append(b);menu.append(n)});update()
+const c=fx.getContext('2d');c.globalCompositeOperation='lighter'
+function glow(x,y,r,a,col='255,133,30'){let g=c.createRadialGradient(x,y,0,x,y,r);g.addColorStop(0,'rgba('+col+','+a+')');g.addColorStop(1,'rgba('+col+',0)');c.fillStyle=g;c.fillRect(x-r,y-r,2*r,2*r)}
+function draw(){if(matchMedia('(prefers-reduced-motion: reduce)').matches)return;let t=performance.now()/1000;c.clearRect(0,0,1672,941);effects(t)
+for(let [x,y,r] of [[504,371,100],[193,148,55],[1299,150,54],[417,644,36],[1637,534,42],[388,685,29],[1020,63,80],[1012,627,30]])glow(x,y,r,.22+.07*Math.sin(5*t+x)+.04*Math.sin(t*13+y))
+glow(518,650,94,.22+.1*Math.sin(t*2),'168,69,255')
+for(let i=0;i<17;i++){let p=(i*.618+t*(.35+i*.012))%1;glow(500+Math.sin(i*31)*34+8*Math.sin(5*p+i),394-p*79,4,1-p)}
+for(let [x,y,r] of [[661,107,48],[857,155,48],[1139,143,35]])for(let i=0;i<(blizzard?78:24);i++){let a=Math.sin(i*34.7)*r*.9+3*Math.sin(t+i),b=((i*43+t*(blizzard?52:11+i%6))%(2*r))-r;if(a*a+b*b<r*r)glow(x+a,y+b,2.4,.85,'185,217,255')}
+for(let [x,y] of [[996,151],[1073,202],[962,264],[1111,270],[1067,326],[926,441],[1107,451],[968,177],[1141,243]])glow(x,y,23,.21+.2*Math.sin(t*2+x))
+setTimeout(()=>requestAnimationFrame(draw),35)}
+</script></html>
