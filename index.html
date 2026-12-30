@@ -29,13 +29,17 @@ dialog{max-height:92dvh;width:min(480px,95vw);padding:24px;overflow:auto}dialog[
 @keyframes rise{from{opacity:0;transform:translateY(12px) scale(.93)}}
 @media(max-aspect-ratio:5/4){main{justify-content:center}#status{margin-top:5px}nav{padding:9px 5px}dialog{padding:14px}}
 @media(max-height:500px){dialog{padding:10px;width:min(600px,95vw)}#art,.d4 #art{display:none}h2,p{margin:8px}#status{font-size:12px}}
+#paper{position:static;width:100%;height:auto}#pv{width:min(720px,96vw);padding:10px}#book{width:min(580px,96vw);padding:12px}#tabs{display:flex;flex-wrap:wrap;justify-content:center}#tabs button{padding:9px;font-size:15px;margin:2px}#tabs [aria-pressed=true]{background:#e2b569;color:#2e1612}#sheet{line-height:1.55;padding:8px}#sheet input,#sheet select{font:inherit;width:100%;padding:10px;background:#1a1016;color:#ffdfa7;border:1px solid #ac7745;margin:5px 0}#sheet button.entry{width:98%;text-align:left}#sheet button:disabled{opacity:.68;cursor:default;background:#25191c;outline:none;filter:none}#sheet span{display:block;color:#ffedcd;font:14px/1.5 system-ui}#toast{position:fixed;left:50%;bottom:8%;transform:translateX(-50%);background:#20141aee;border:2px ridge #eec275;color:#ffdc84;border-radius:20px;z-index:18;padding:9px 18px;font:17px Georgia;pointer-events:none;max-width:90vw;width:max-content;box-shadow:0 2px 18px #ffae4144}#box #toast{position:sticky;transform:none;display:block;margin:auto;bottom:0;max-width:100%}#toast[hidden]{display:none!important}#hud:has(#soundPanel:not([hidden])) #journal{display:none}
 </style>
 <main id="game" inert><section id="hall"><div id="hud">
 <button id="soundKey" aria-label="Громкость таверны" title="Громкость таверны" aria-expanded="false" aria-controls="soundPanel"></button>
 <div id="soundPanel" hidden><button id="mute"></button><input id="vol" type="range" min="0" max="100" value="48" aria-label="Громкость"><output id="percent" for="vol"></output></div>
-<button id="hide" aria-label="Скрыть метки" title="Скрыть метки" aria-pressed="false">✦</button></div><canvas id="fx" width="1672" height="941"></canvas></section><div id="status"></div><nav id="menu"></nav></main>
+<button id="hide" aria-label="Скрыть метки" title="Скрыть метки" aria-pressed="false">✦</button><button id="journal" aria-label="Журнал героя" title="Журнал героя" onclick="openBook(1)"><svg viewBox="0 0 24 24"><path d="M5 3h15v18H5Q2 19 5 17h15M7 3v14M11 8h5M11 11h3"/></svg></button></div><canvas id="fx" width="1672" height="941"></canvas></section><div id="status"></div><nav id="menu"></nav></main>
 <div id="intro"><small>Эффект Доплера · Новый год 2027</small><h1>Снежный грифон</h1><button onclick="this.parentNode.remove();game.inert=false;start()">Войти в таверну</button></div>
 <dialog id="box"><small id="tag"></small><div id="art"></div><h2 id="heading"></h2><p id="story"></p><div id="options"></div><div id="share"></div><div id="msg"></div><button onclick="box.close()">Вернуться в зал</button></dialog>
+<div id="toast" hidden role="status"></div>
+<dialog id="book" aria-label="Журнал героя"><small>✦ Журнал героя ✦</small><div id="tabs"></div><div id="sheet"></div><button onclick="book.close()">В зал</button></dialog>
+<dialog id="pv" aria-label="Поделиться"><canvas id="paper" width="1080" height="620"></canvas><div id="actions"><button id="copyCard">Копировать для Discord</button><button id="download">Скачать PNG</button></div><div id="feedback" role="status"></div><button onclick="pv.close()">Назад</button></dialog>
 <script>
 const places=[['Доллмастер',11,67,20,50],['Шар судьбы',31,70,11,24],['Сундук',62,65,13,16],['Барная стойка',87,62,20,18],['Объявления',91,31,16,34]]
 const data=[
@@ -64,7 +68,7 @@ function level(){
  try{localStorage.setItem('gryphonVolume',vol.value);localStorage.setItem('gryphonMute',quiet?'1':'0')}catch{}
 }
 function playRoom(){for(let a of [room,fire]){a.loop=true;a.play().catch(()=>{quiet=true;level()})}}
-function start(){entered=true;level();playRoom();draw()}
+function start(){entered=true;level();playRoom();draw();award();if(!p.registered)openBook(0)}
 function togglePanel(open){panel.hidden=!open;audioKey.setAttribute('aria-expanded',String(open))}
 audioKey.onclick=()=>togglePanel(panel.hidden)
 document.addEventListener('pointerdown',e=>{if(!hudBox.contains(e.target))togglePanel(false)})
@@ -75,16 +79,115 @@ hide.onclick=()=>{let dim=game.classList.toggle('dim');hide.title=dim?'Пока�
 let pic=new Image();pic.src='room.png'
 const crops=[[181,515,234],[517,655,141],[1030,620,207],[1440,581,290],[1510,300,225],[504,361,148],[855,150,115],[1020,68,124],[612,430,185]]
 function artAt(i){let [x,y,w]=crops[i],s=art.clientWidth/w;art.style.background='url(room.png) '+(art.clientWidth/2-x*s)+'px '+(art.clientHeight/2-y*s)+'px / '+1672*s+'px auto no-repeat'}
-function card(i,row){let el=document.createElement('canvas');el.width=1000;el.height=520;let g=el.getContext('2d');g.drawImage(pic,0,0,1000,562);g.fillStyle='#100914dd';g.fillRect(0,0,1000,520);let col=row[2]||'#ffcf7e';g.strokeStyle=col;g.lineWidth=3;g.strokeRect(16,16,968,488)
-let [x,y,w]=crops[i];g.drawImage(pic,x-w/2,y-w/2,w,w,55,126,262,262);g.strokeRect(55,126,262,262);g.textAlign='center'
-function line(a,b,y,size,color){g.fillStyle=color;g.font='bold '+size+'px Georgia';g.fillText(a,b,y,b===500?880:590)}
-line('✦   СНЕЖНЫЙ ГРИФОН   •   2027   ✦',500,76,27,'#f8ce85');line(row[0],645,185,39,col);let lines=[''];g.font='29px Georgia';for(let word of row[1].split(' ')){if(g.measureText(lines.at(-1)+word).width>565)lines.push('');lines[lines.length-1]+=word+' '}g.fillStyle='#fff1db';lines.forEach((l,n)=>g.fillText(l.trim(),645,247+n*38,585));line('Эффект Доплера   ·   '+places[i][0],500,465,25,'#f6c885');return el}
-function result(i,row){share.replaceChildren();msg.textContent='';if(![1,2,3,8].includes(i))return
-for(let copy of [true,false]){let b=document.createElement('button');b.textContent=copy?'Копировать для Discord':'Скачать PNG';share.append(b);b.onclick=async()=>{try{let el=card(i,row);if(copy){await navigator.clipboard.write([new ClipboardItem({'image/png':new Promise(r=>el.toBlob(r))})]);msg.textContent='Карточка скопирована. Вставь её в чат через Ctrl + V.'}else{let a=document.createElement('a');a.download='SnowGryphon.png';a.href=el.toDataURL();a.click()}}catch{msg.textContent='Браузер ограничил копирование. Скачай PNG и прикрепи к сообщению.'}}}}
+const $=s=>document.getElementById(s),book=$('book'),sheet=$('sheet'),pv=$('pv'),jobs='Без_класса Паладин Воин Охотник Маг Жрец Рыцарь_смерти Шаман Разбойник Монах Чернокнижник Друид'.split(' ').map(s=>s.replace('_',' '))
+let p={name:'',job:0,total:0,bag:{},log:[],got:[],v:{},wins:0,plays:0,streak:0,rep:0,cups:0,asks:0,chain:0,minutes:0},roll=[],timer
+try{Object.assign(p,JSON.parse(localStorage.gryphon3))}catch{}
+function save(){try{localStorage.gryphon3=JSON.stringify(p)}catch{$('status').textContent='Прогресс доступен только в этой вкладке'}}
+const count=()=>Object.keys(p.bag).length,all=i=>data[i].every((_,j)=>p.v[i+'-'+j])
+function drawItem(){let x=Math.random()*100;return [20,18,14,7,4,17,13,7].findIndex(w=>(x-=w)<0)}
+function feats(){return [
+['У истоков','Встретить первый Новый год «Эффекта Доплера» на WoW Forever.',true,7],
+['Свой среди своих','Заглянуть во все девять уголков.',seen.size===9,5],
+['Приятный собеседник','Задать ГМу все вопросы.',all(0),0],
+['Начитанный','Прочитать все записки.',all(4),4],
+...['Халявщик','Алчность','Гоблин внутри меня'].map((n,i)=>[n,'Открыть сундуков — '+[10,50,100][i]+'.',p.total>=[10,50,100][i],2]),
+['Фиолетовое настроение','Найти эпический предмет.',p.bag[3]||p.bag[7],2],
+['Легенда гильдии','Найти легендарный молот.',p.bag[4],2],
+['Стабильность','Трижды подряд найти один предмет.',p.rep>=3,2],
+['Дегустатор','Попробовать все напитки.',all(3),3],
+['А можно ещё?','Выпить пять кружек подряд.',p.chain>=5,3],
+['Домой я сегодня не пойду','Провести в таверне 30 минут в активной вкладке.',p.minutes>=30,5],
+['Любимчик судьбы','Выбросить 100.',roll[0]===100,8],
+['Типичный ролл на бис','Выбросить 1.',roll[0]===1,8],
+['Шулер','Выиграть пять партий подряд.',p.streak>=5,8],
+['Невероятное невезение','Проиграть с броском 99.',roll[0]===99&&roll[1]===100,8],
+['Первый куш','Выиграть у орка.',p.wins,8],
+['На равных','Сыграть вничью.',roll.length&&roll[0]===roll[1],8],
+['Звездочёт','Узнать все предсказания.',all(1),1],
+['Пусть сбудется','Зажечь звезду.',p.v['7-1'],7],
+['Вьюга','Позвать метель.',p.v['6-1'],6],
+['Тёплый уголок','Подвинуть кресло к камину.',p.v['5-1'],5],
+['Полный рюкзак','Собрать восемь предметов первой серии.',count()>=8,2],
+['Допрашивался','Десять раз попросить легендарку. Приказ ждёт в рюкзаке!',p.asks>=10,0]]}
+function award(){
+ let list=[]
+ feats().forEach(([n,d,test],i)=>{if(!p.got.includes(i)&&test){p.got.push(i);list.push(n)}});save()
+ if(list.length){let t=$('toast');(box.open?box:$('game')).append(t);t.textContent='✦  '+list.join('  ·  ');t.hidden=false;clearTimeout(timer);timer=setTimeout(()=>t.hidden=true,3200)}
+}
+function record(i,j){
+ if(i!==3)p.chain=0
+ if(j!==undefined)p.v[i+'-'+j]=true
+ if(i===2){p.total++;p.rep=p.log[0]===j?p.rep+1:1;p.log.unshift(j);p.log.length=Math.min(10,p.log.length);p.bag[j]??={n:0,first:p.total};p.bag[j].n++}
+ if(i===0&&j===1&&++p.asks===10)story.textContent='Держи приказ об исключении. Подпись моя. Дата — 31 февраля. :)'
+ if(i===3&&j!==undefined){p.chain++;p.cups++}
+ if(i===8){p.plays++;if(roll[0]>roll[1]){p.wins++;p.streak++}else p.streak=0}
+ award()
+}
+setInterval(()=>{if(entered&&!document.hidden){p.minutes++;award()}},60000)
+function el(parent,type,txt,fn){let e=document.createElement(type);e.textContent=txt;if(fn)e.onclick=fn;parent.append(e);return e}
+function titleFor(){return p.got.includes(8)?'Легенда гильдии':p.wins>=5?'Гроза игорного стола':p.cups>=5?'Друг трактирщика':p.total>=10?'Искатель сокровищ':seen.size===9?'Свой среди своих':'Гость таверны'}
+function openBook(k=0){
+ togglePanel(false);sheet.replaceChildren();if(!book.open)book.showModal()
+ document.querySelectorAll('#tabs button').forEach((e,i)=>e.setAttribute('aria-pressed',i===k))
+ const line=(t,fn)=>el(sheet,'button',t,fn)
+ if(k===0){
+ el(sheet,'h2',p.name||'Как тебя зовут, путник?')
+ el(sheet,'p','Имя и класс появятся на карточках. Можно играть без имени. Во вкладке «Итоги» тебя ждёт памятная открытка.')
+ let f=el(sheet,'input','');f.placeholder='Имя персонажа';f.setAttribute('aria-label',f.placeholder);f.maxLength=24;f.value=p.name
+ let s=el(sheet,'select','');s.setAttribute('aria-label','Класс');jobs.forEach(n=>el(s,'option',n));s.selectedIndex=p.job
+ line('Сохранить',()=>{p.name=f.value.trim();p.job=s.selectedIndex;save();openBook(3)})
+ }else if(k===1){
+ el(sheet,'h2','Первая серия · '+count()+'/8')
+ el(sheet,'div','Открыто сундуков — '+p.total)
+ data[2].forEach((row,n)=>{let item=p.bag[n],b=line(item?row[0]+'  × '+item.n:'✦   Не найдено',()=>itemCard(n));b.disabled=!item;b.style.color=item?row[2]:'#a99b89';b.className='entry'})
+ if(p.got.includes(24))line('Приказ об исключении',()=>displayCard(0,['Приказ об исключении','Вступает в силу 31 февраля. Подпись — Доллмастер.','#ddd'],'Секретный подарок'))
+ if(p.log.length){el(sheet,'h3','Последние находки');p.log.forEach((v,n)=>line('#'+(p.total-n)+' · '+data[2][v][0],()=>itemCard(v)))}
+ }else if(k===2){
+ el(sheet,'h2','Достижения · '+p.got.length+'/25')
+ let F=feats()
+ for(let n of F.map((_,n)=>n).sort((a,b)=>+p.got.includes(b)-+p.got.includes(a))){let [name,d,,i]=F[n],got=p.got.includes(n)
+ let b=line((got?'✦  ':'◇  ')+(n===24&&!got?'Секретное достижение':name),()=>displayCard(i,[name,d],'Достижение'+(n===0?'  ·  2026 — 2027':'')))
+ b.className='entry';b.disabled=!got;el(b,'span',n===24&&!got?'У ГМа тоже есть предел терпения.':d)}
+ }else{
+ el(sheet,'h2',titleFor())
+ let stats=['Сундуки · '+p.total,'Коллекция · '+count()+'/8','Достижения · '+p.got.length+'/25','Победы в кости · '+p.wins+'/'+p.plays,'Напитки · '+p.cups,'Уголки зала · '+seen.size+'/9']
+ stats.forEach(s=>el(sheet,'div',s))
+ line('Поделиться итогами',()=>displayCard(5,[titleFor(),stats.join('\n')],'Итоги вечера'))
+ line('Памятная открытка',()=>displayCard(7,['У истоков','Когда-нибудь мы будем вспоминать, как всё это начиналось.\n\nНаш первый Новый год вместе!'],'Декабрь 2026 — январь 2027'))
+ }
+ book.scrollTop=0
+}
+book.onclose=()=>{p.registered=true;award()}
+;['Герой','Рюкзак','Достижения','Итоги'].forEach((v,k)=>el($('tabs'),'button',v,()=>openBook(k)))
+function itemCard(n){displayCard(2,data[2][n],['Хлам','Необычный','Редкий','Эпический','Легендарный'][[0,1,2,3,4,1,2,3][n]]+'  ·  Впервые в сундуке №'+p.bag[n].first)}
+function result(i,row){
+ share.replaceChildren();msg.textContent=''
+ if([1,2,3,8].includes(i)&&!(i===3&&!data[3].includes(row)))el(share,'button','Поделиться',()=>i===2?itemCard(data[2].indexOf(row)):displayCard(i,row,places[i][0]))
+}
+function displayCard(i,row,caption){
+ let canvas=$('paper'),g=canvas.getContext('2d'),accent=row[2]||'#ffda8b'
+ g.fillStyle='#140d16';g.fillRect(0,0,1080,620)
+ if(pic.naturalWidth)g.drawImage(pic,0,0,1080,620)
+ let grad=g.createLinearGradient(0,0,1080,0);grad.addColorStop(0,'#1e0f1099');grad.addColorStop(.4,'#140c16f7');grad.addColorStop(1,'#211219ed');g.fillStyle=grad;g.fillRect(0,0,1080,620)
+ g.strokeStyle='#d3a665';g.lineWidth=2;g.strokeRect(16,16,1048,588);g.strokeRect(23,23,1034,574)
+ function label(txt,x,y,size,color='#ffdf99',width=630){g.font='bold '+size+'px Georgia, serif';g.fillStyle=color;g.fillText(txt,x,y,width)}
+ g.textAlign='center';label('✦    ЭФФЕКТ ДОПЛЕРА    ·    СНЕЖНЫЙ ГРИФОН    ✦',540,80,26,'#ffe0ab',990)
+ let [x,y,w]=crops[i];g.save();g.beginPath();g.arc(210,308,148,0,7);g.strokeStyle=accent;g.lineWidth=6;g.stroke();g.clip();if(pic.naturalWidth)g.drawImage(pic,x-w/2,y-w/2,w,w,62,160,296,296);g.restore()
+ label(caption,700,151,24);label(row[0],700,222,44,accent)
+ g.font='28px Georgia, serif';g.fillStyle='#fff3da';let lines=[]
+ for(let paragraph of row[1].split('\n')){let str='';for(let word of paragraph.split(' ')){if(g.measureText(str+word).width>605){lines.push(str);str=''}str+=word+' '}lines.push(str.trim())}
+ lines.forEach((l,n)=>g.fillText(l,700,364+(n-(lines.length-1)/2)*38,585))
+ label((p.name||'Путник')+(p.job?'  ·  '+jobs[p.job]:''),540,560,31,'#ffdea4',955)
+ $('feedback').textContent='';pv.showModal()
+}
+function blobCard(){return new Promise((ok,no)=>$('paper').toBlob(b=>b?ok(b):no()))}
+$('copyCard').onclick=async()=>{try{await navigator.clipboard.write([new ClipboardItem({'image/png':blobCard()})]);$('feedback').textContent='Готово! Вставь в Discord через Ctrl + V.'}catch{$('feedback').textContent='Копирование недоступно. Скачай PNG и прикрепи к сообщению.'}}
+$('download').onclick=()=>{let a=document.createElement('a');a.download='SnowGryphon.png';a.href=$('paper').toDataURL();a.click()}
+if(navigator.canShare?.({files:[new File(['x'],'card.png',{type:'image/png'})]}))el($('actions'),'button','Отправить…',async()=>{try{await navigator.share({files:[new File([await blobCard()],'SnowGryphon.png',{type:'image/png'})]})}catch(e){if(e.name!=='AbortError')$('feedback').textContent='Попробуй скачать PNG.'}})
 function special(i,j){if(i===5){if(j===1){hearth=!hearth;level()}return ['У старого камина',hearth?'Разговоры стихли. Остался только треск поленьев.':'Подвинь кресло ближе к огню. Можно приглушить голоса в зале.']}
 if(i===6){if(j===1)blizzard=!blizzard;return ['Ночь над таверной',blizzard?'Метель замела все тропы. Придётся остаться ещё на кружечку.':'Снаружи тихо падает снег. В окне отражается огонь.']}
 if(i===7){if(j===1)burst=performance.now();return ['Загадай желание','Пусть через год за этим столом мы снова соберёмся все вместе. И пусть придётся принести ещё несколько стульев.']}
-let a=1+Math.floor(Math.random()*100),b=1+Math.floor(Math.random()*100);return [a>b?'Кружка за счёт орка':a===b?'Ничья!':'Орк забирает куш','Твой бросок — '+a+'. У орка — '+b+'. '+(a>b?'Таурен требует проверить кости.':'Хорошо, что играем на мандарины.')]}
+let a=1+Math.floor(Math.random()*100),b=1+Math.floor(Math.random()*100);roll=[a,b];return [a>b?'Кружка за счёт орка':a===b?'Ничья!':'Орк забирает куш','Твой бросок — '+a+'. У орка — '+b+'. '+(a>b?'Таурен требует проверить кости.':'Хорошо, что играем на мандарины.')]}
 let blizzard=false,burst=-9000
 function effects(t){
 let d=(performance.now()-burst)/1000
@@ -99,10 +202,10 @@ function update(){document.getElementById('status').textContent=seen.size===9?'�
 function show(i,j){seen.add(i);try{localStorage.snowVisit=JSON.stringify([...seen])}catch{}update()
 box.className='d'+i;const items=data[i]||[],select=i===0||i===3;tag.textContent=places[i][0];options.replaceChildren()
 function action(label,k){let b=document.createElement('button');b.textContent=label;b.onclick=()=>show(i,k);options.append(b)}
-if(i<5&&j===undefined&&!select){if(i===4)j=note++%items.length;else{j=i===2?[0,0,1,1,2,2,3,3,4][Math.floor(Math.random()*9)]:Math.floor(Math.random()*items.length);if(j===last[i])j=(j+1)%items.length;last[i]=j}}
+if(i<5&&j===undefined&&!select){if(i===4)j=note++%items.length;else{j=i===2?drawItem():Math.floor(Math.random()*items.length);if(i!==2&&j===last[i])j=(j+1)%items.length;last[i]=j}}
 let row=i>=5?special(i,j):items[j]||(i===0?['Заходи, садись!','Сегодня рейда не будет. Наверное…']:['Что налить?','Первая кружка за счёт гильдии.']);heading.textContent=row[0];heading.style.color=row[2]||'';story.textContent=row[1]
-if(i>=5){action([hearth?'Вернуть разговоры':'Поближе к огню',blizzard?'Унять метель':'Позвать метель','Зажечь звезду','Бросить ещё раз'][i-5],1);if(j===1&&i<8){box.close();return}}else if(select&&j===undefined)items.forEach((v,k)=>action(v[0],k));else action(['Ещё вопрос','Ещё предсказание','Открыть ещё','К напиткам','Следующая записка'][i])
-if(!box.open)box.showModal();artAt(i);result(i,row);box.style.setProperty('--rarity',row[2]||'#fbc76e');if(i===2){loot.currentTime=0;loot.play().catch(()=>{});if(!matchMedia('(prefers-reduced-motion: reduce)').matches)art.animate([{transform:'scale(.64) rotate(-8deg)',filter:'brightness(3)'},{transform:'scale(1)'}],{duration:420})}}
+if(i>=5){action([hearth?'Вернуть разговоры':'Поближе к огню',blizzard?'Унять метель':'Позвать метель','Зажечь звезду','Бросить ещё раз'][i-5],1);if(j===1&&i<8){box.close();record(i,j);return}}else if(select&&j===undefined)items.forEach((v,k)=>action(v[0],k));else action(['Ещё вопрос','Ещё предсказание','Открыть ещё','К напиткам','Следующая записка'][i])
+if(!box.open)box.showModal();artAt(i);record(i,j);result(i,row);box.style.setProperty('--rarity',row[2]||'#fbc76e');if(i===2){loot.currentTime=0;loot.play().catch(()=>{});if(!matchMedia('(prefers-reduced-motion: reduce)').matches)art.animate([{transform:'scale(.64) rotate(-8deg)',filter:'brightness(3)'},{transform:'scale(1)'}],{duration:420})}}
 places.forEach(([name,x,y,w,h],i)=>{let b=document.createElement('button');b.className='spot';b.style.cssText='left:'+x+'%;top:'+y+'%;width:'+w+'%;height:'+h+'%';b.innerHTML='<span>'+name+'</span>';b.setAttribute('aria-label',name);let n=document.createElement('button');n.textContent=name;b.onclick=n.onclick=()=>show(i);hall.append(b);menu.append(n)});update()
 const c=fx.getContext('2d');c.globalCompositeOperation='lighter'
 function glow(x,y,r,a,col='255,133,30'){let g=c.createRadialGradient(x,y,0,x,y,r);g.addColorStop(0,'rgba('+col+','+a+')');g.addColorStop(1,'rgba('+col+',0)');c.fillStyle=g;c.fillRect(x-r,y-r,2*r,2*r)}
@@ -114,3 +217,4 @@ for(let [x,y,r] of [[661,107,48],[857,155,48],[1139,143,35]])for(let i=0;i<(bliz
 for(let [x,y] of [[996,151],[1073,202],[962,264],[1111,270],[1067,326],[926,441],[1107,451],[968,177],[1141,243]])glow(x,y,23,.21+.2*Math.sin(t*2+x))
 setTimeout(()=>requestAnimationFrame(draw),35)}
 </script></html>
+
